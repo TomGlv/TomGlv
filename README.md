@@ -1,4 +1,4 @@
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/header-galaxy2-dark.svg"><img src="assets/header-galaxy2-light.svg" alt="Tom Galvan — AI & data student at ECE Paris, open to a 6-month AI / ML internship from April 2027" width="100%"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/header-m101-dark.svg"><img src="assets/header-m101-light.svg" alt="Tom Galvan — AI & data student at ECE Paris, open to a 6-month AI / ML internship from April 2027" width="100%"></picture>
 
 <p>
 <a href="https://tomglv.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-site-dark.svg"><img src="assets/link-site-light.svg" alt="tomglv.dev"></picture></a>

@@ -27,95 +27,88 @@ def esc(s):
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-# ---------- header: spiral galaxy (nebula arms + stars) with an Obsidian-like graph on top ----------
-def galaxy(c, cx, cy, R=170, tilt=0.42, seed=11):
-    import random
-    rnd = random.Random(seed)
-    ARMS, WIND = 2, 4.2
-    arm_pt = lambda arm, f, jit_t, jit_r: (
-        (R * (0.08 + 0.92 * f) + jit_r) * math.cos(arm * 2 * math.pi / ARMS + WIND * f + jit_t),
-        (R * (0.08 + 0.92 * f) + jit_r) * math.sin(arm * 2 * math.pi / ARMS + WIND * f + jit_t))
-    out = [f'<defs>'
-           f'<radialGradient id="core"><stop offset="0" stop-color="{c["core"]}" stop-opacity="1"/>'
-           f'<stop offset=".18" stop-color="{c["core"]}" stop-opacity=".75"/>'
-           f'<stop offset=".5" stop-color="{c["acc"]}" stop-opacity=".22"/><stop offset="1" stop-color="{c["acc"]}" stop-opacity="0"/></radialGradient>'
-           f'<radialGradient id="halo"><stop offset="0" stop-color="{c["acc"]}" stop-opacity=".16"/><stop offset="1" stop-color="{c["acc"]}" stop-opacity="0"/></radialGradient>'
-           f'<filter id="dust" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>'
-           f'<filter id="glow" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="2"/></filter></defs>',
-           f'<g transform="translate({cx} {cy}) scale(1 {tilt})">',
-           f'<circle r="{R*1.05:.0f}" fill="url(#halo)"/>',
-           '<g class="spin">']
-    # nebula arms: thick blurred spiral strokes
-    for arm in range(ARMS):
-        for w, op in ((26, c["dust_op"]), (10, c["dust_op"] * 1.6)):
-            pts = [arm_pt(arm, k / 60, 0, 0) for k in range(4, 61)]
-            d = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in pts)
-            out.append(f'<path d="{d}" fill="none" stroke="{c["acc"]}" stroke-opacity="{op:.2f}" stroke-width="{w}" '
-                       f'stroke-linecap="round" filter="url(#dust)"/>')
-    # star field: dense along arms, bulge in the middle
-    for _ in range(520):
-        if rnd.random() < 0.28:
-            r = abs(rnd.gauss(0, R * 0.13)); t = rnd.uniform(0, 2 * math.pi)
-            x, y = r * math.cos(t), r * math.sin(t)
-        else:
-            f = rnd.random() ** 0.8
-            x, y = arm_pt(rnd.randrange(ARMS), f, rnd.gauss(0, 0.05 + 0.18 * f), rnd.gauss(0, R * 0.04))
-        r_ = rnd.choice((0.45, 0.6, 0.6, 0.8, 1.0))
-        col = c["star"] if rnd.random() < 0.8 else c["acc2"]
-        tw = f' class="tw" style="animation-delay:-{rnd.uniform(0, 5):.1f}s"' if rnd.random() < 0.18 else ""
-        out.append(f'<circle{tw} cx="{x:.1f}" cy="{y:.1f}" r="{r_}" fill="{col}" opacity="{rnd.uniform(.45, 1):.2f}"/>')
-    # Obsidian-like graph: notes along the arms, linked to their neighbours
-    nodes = []
-    for arm in range(ARMS):
-        for i in range(24):
-            f = (i + rnd.random()) / 24
-            nodes.append(arm_pt(arm, f, rnd.gauss(0, 0.08), rnd.gauss(0, R * 0.04)))
-    for _ in range(10):
-        r = abs(rnd.gauss(0, R * 0.1)); t = rnd.uniform(0, 2 * math.pi)
-        nodes.append((r * math.cos(t), r * math.sin(t)))
-    n = len(nodes); dist = lambda i, j: math.dist(nodes[i], nodes[j])
-    edges = set()
-    for i in range(n):
-        for j in sorted((j for j in range(n) if j != i), key=lambda j: dist(i, j))[:2]:
-            if dist(i, j) < R * 0.3:
-                edges.add((min(i, j), max(i, j)))
-    deg = [0] * n
-    for i, j in edges:
-        deg[i] += 1; deg[j] += 1
-    for i, j in edges:
-        (x1, y1), (x2, y2) = nodes[i], nodes[j]
-        out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{c["link"]}" stroke-width=".8"/>')
-    hubs = set(sorted(range(n), key=lambda i: -deg[i])[:5])
-    for i, (x, y) in enumerate(nodes):
-        r = 1.6 + 0.4 * deg[i]
-        if i in hubs:
-            out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r+2.5:.1f}" fill="{c["acc2"]}" opacity=".7" filter="url(#glow)"/>')
-            out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r+.6:.1f}" fill="{c["acc2"]}"/>')
-        else:
-            out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="{c["node"]}"/>')
-    out.append('</g>')
-    out.append(f'<circle r="{R*0.42:.0f}" fill="url(#core)"/>')  # bright bulge, stays centred
-    out.append('</g>')
-    return "".join(out)
+# ---------- header: Hubble photo of M101 rotating, with an Obsidian-like graph on its star clusters ----------
+# Galaxy image: M101 (Pinwheel Galaxy), ESA/Hubble heic0602a, NASA, ESA, CFHT, NOAO, K. Kuntz, F. Bresolin,
+# J. Trauger, J. Mould, Y.-H. Chu, STScI (CC BY 4.0). Source crop kept in _src/m101.jpg.
+BANNER_BG = (13, 17, 23)
+
+
+def galaxy_image(size=560):
+    import base64, io
+    from PIL import Image, ImageChops, ImageDraw, ImageFilter
+    im = Image.open(os.path.join(os.path.dirname(__file__), "m101.jpg")).convert("RGB").resize((size, size), Image.LANCZOS)
+    im = ImageChops.subtract(im, Image.new("RGB", im.size, (9, 9, 12)))         # lift the photo's black level
+    mask = Image.new("L", im.size, 0)
+    ImageDraw.Draw(mask).ellipse((size * .1, size * .1, size * .9, size * .9), fill=255)
+    mask = mask.filter(ImageFilter.GaussianBlur(size * .07))                    # soft round fade
+    lit = ImageChops.multiply(im, Image.merge("RGB", (mask, mask, mask)))
+    out = ImageChops.add(Image.new("RGB", im.size, BANNER_BG), lit)            # additive light over banner colour
+    buf = io.BytesIO(); out.save(buf, "JPEG", quality=84, optimize=True, progressive=True)
+    # star clusters for the graph: bright, blue-ish local maxima
+    small = im.resize((140, 140), Image.LANCZOS).filter(ImageFilter.GaussianBlur(1.2))
+    px = small.load(); cand = []
+    for y in range(2, 138):
+        for x in range(2, 138):
+            r, g, b = px[x, y]
+            rr = math.hypot(x - 70, y - 70) / 70
+            if not .18 < rr < .78:
+                continue
+            v = r + g + b + 2 * (b - r)
+            if all(v >= sum(px[x + i, y + j]) + 2 * (px[x + i, y + j][2] - px[x + i, y + j][0])
+                   for i in (-2, -1, 0, 1, 2) for j in (-2, -1, 0, 1, 2)):
+                cand.append((v, x / 140 - .5, y / 140 - .5))
+    cand.sort(reverse=True); pts = []
+    for v, x, y in cand:
+        if all(math.dist((x, y), q) > .07 for q in pts):
+            pts.append((x, y))
+        if len(pts) >= 34:
+            break
+    return base64.b64encode(buf.getvalue()).decode(), pts
 
 
 def header(theme):
-    c = T[theme]
-    style = (".spin{animation:spin 120s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}"
-             ".tw{animation:tw 4s ease-in-out infinite}@keyframes tw{50%{opacity:.25}}"
+    import random
+    c = T[theme]; rnd = random.Random(3)
+    W, H, D, gx, gy, tilt = 880, 250, 400, 680, 125, 0.6
+    b64, pts = galaxy_image()
+    style = (".spin{animation:spin 150s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}"
+             ".tw{animation:tw 3.5s ease-in-out infinite}@keyframes tw{50%{opacity:.15}}"
              "@keyframes pulse{0%{r:4;opacity:.55}70%,100%{r:11;opacity:0}}"
              ".p{animation:pulse 2.2s ease-out infinite}"
              "@media (prefers-reduced-motion:reduce){.spin,.tw,.p{animation:none}}")
-    body = (
-        f'<text x="0" y="62" font-size="38" font-weight="600" fill="{c["fg"]}" letter-spacing="-0.6">Tom Galvan</text>'
-        f'<text x="1" y="100" font-size="17" fill="{c["muted"]}">AI &amp; data student at ECE Paris. I build ML models,</text>'
-        f'<text x="1" y="124" font-size="17" fill="{c["muted"]}">LLM-powered tools and the apps around them.</text>'
-        f'<circle class="p" cx="7" cy="166" r="4" fill="{c["ok"]}"/>'
-        f'<circle cx="7" cy="166" r="4" fill="{c["ok"]}"/>'
-        f'<text class="m" x="22" y="171" font-size="13.5" fill="{c["fg"]}">open to a 6-month AI / ML internship · April 2027</text>'
-        + galaxy(c, 690, 105)
-    )
-    return svg(880, 210, body, style)
+    fg, muted, ok = "#f0f6fc", "#9198a1", "#3fb950"
+    o = [f'<defs><clipPath id="cl"><rect width="{W}" height="{H}" rx="14"/></clipPath>'
+         f'<filter id="gl" x="-3" y="-3" width="7" height="7"><feGaussianBlur stdDeviation="1.6"/></filter></defs>',
+         f'<g clip-path="url(#cl)"><rect width="{W}" height="{H}" fill="rgb{BANNER_BG}"/>']
+    for _ in range(110):  # static background stars
+        x, y = rnd.uniform(0, W), rnd.uniform(0, H)
+        tw = f' class="tw" style="animation-delay:-{rnd.uniform(0, 3.5):.1f}s"' if rnd.random() < .25 else ""
+        col = rnd.choice(("#ffffff", "#ffffff", "#cfe0ff", "#ffe8c4"))
+        o.append(f'<circle{tw} cx="{x:.0f}" cy="{y:.0f}" r="{rnd.choice((.5, .6, .8, 1.1))}" fill="{col}" opacity="{rnd.uniform(.25, .8):.2f}"/>')
+    o.append(f'<g transform="translate({gx} {gy}) scale(1 {tilt})"><g class="spin">'
+             f'<image href="data:image/jpeg;base64,{b64}" x="{-D/2}" y="{-D/2}" width="{D}" height="{D}"/>')
+    P = [(x * D, y * D) for x, y in pts]
+    edges = set()
+    for i in range(len(P)):
+        for j in sorted((j for j in range(len(P)) if j != i), key=lambda j: math.dist(P[i], P[j]))[:2]:
+            if math.dist(P[i], P[j]) < D * .2:
+                edges.add((min(i, j), max(i, j)))
+    for i, j in edges:
+        o.append(f'<line x1="{P[i][0]:.1f}" y1="{P[i][1]:.1f}" x2="{P[j][0]:.1f}" y2="{P[j][1]:.1f}" '
+                 f'stroke="#cfe0ff" stroke-opacity=".28" stroke-width="1"/>')
+    for k, (x, y) in enumerate(P):
+        if k < 5:
+            o.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4" fill="#d2a8ff" opacity=".8" filter="url(#gl)"/>')
+        o.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{2 if k < 5 else 1.4}" fill="{"#e9d8ff" if k < 5 else "#ffffff"}" opacity=".9"/>')
+    o.append('</g></g>')
+    o.append(f'<text x="40" y="84" font-size="38" font-weight="600" fill="{fg}" letter-spacing="-0.6">Tom Galvan</text>'
+             f'<text x="41" y="122" font-size="17" fill="{muted}">AI &amp; data student at ECE Paris. I build ML models,</text>'
+             f'<text x="41" y="146" font-size="17" fill="{muted}">LLM-powered tools and the apps around them.</text>'
+             f'<circle class="p" cx="47" cy="190" r="4" fill="{ok}"/><circle cx="47" cy="190" r="4" fill="{ok}"/>'
+             f'<text class="m" x="62" y="195" font-size="13.5" fill="{fg}">open to a 6-month AI / ML internship · April 2027</text>'
+             f'<text class="m" x="{W-16}" y="{H-12}" font-size="9" text-anchor="end" fill="{muted}" opacity=".7">M101 · NASA, ESA / Hubble</text>')
+    o.append(f'</g><rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="14" fill="none" stroke="{c["border"] if theme == "dark" else "#0d1117"}"/>')
+    return svg(W, H, "".join(o), style)
 
 
 # ---------- link pills ----------
@@ -176,7 +169,7 @@ CARDS = [
 PILLS = [("site", "tomglv.dev ↗", 118), ("linkedin", "LinkedIn", 96), ("email", "Email", 76)]
 
 for th in T:
-    open(f"{OUT}/header-galaxy2-{th}.svg", "w", encoding="utf-8").write(header(th))
+    open(f"{OUT}/header-m101-{th}.svg", "w", encoding="utf-8").write(header(th))
     for key, label, w in PILLS:
         open(f"{OUT}/link-{key}-{th}.svg", "w", encoding="utf-8").write(pill(th, label, w))
     for key, *args in CARDS:
