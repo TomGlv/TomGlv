@@ -133,7 +133,7 @@ CARDS = [
 PILLS = [("site", "tomglv.dev ↗", 118), ("linkedin", "LinkedIn", 96), ("email", "Email", 76)]
 
 for th in T:
-    open(f"{OUT}/header-{th}.svg", "w", encoding="utf-8").write(header(th))
+    open(f"{OUT}/header-nn-{th}.svg", "w", encoding="utf-8").write(header(th))
     for key, label, w in PILLS:
         open(f"{OUT}/link-{key}-{th}.svg", "w", encoding="utf-8").write(pill(th, label, w))
     for key, *args in CARDS:
