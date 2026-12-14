@@ -11,10 +11,10 @@ MONO = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',m
 T = {
     "light": dict(fg="#1f2328", muted="#59636e", border="#d1d9e0", soft="#f6f8fa", ok="#1a7f37",
                   top="#eaeef2", left="#c8d1da", right="#9aa5b1",
-                  rtop="#59636e", rleft="#424a53", rright="#32383f", door="#c8102e", win="#59636e", bg="#ffffff", node="#59636e", link="#d1d9e0", acc="#8250df"),
+                  rtop="#59636e", rleft="#424a53", rright="#32383f", door="#c8102e", win="#59636e", bg="#ffffff", node="#59636e", link="#c8d1da", acc="#8250df", acc2="#8250df", core="#fbefff", star="#6e7781", dust_op=0.10),
     "dark": dict(fg="#f0f6fc", muted="#9198a1", border="#3d444d", soft="#151b23", ok="#3fb950",
                  top="#59636e", left="#3d444d", right="#2a313c",
-                 rtop="#d1d9e0", rleft="#9198a1", rright="#6e7781", door="#e5534b", win="#151b23", bg="#0d1117", node="#9198a1", link="#30363d", acc="#a371f7"),
+                 rtop="#d1d9e0", rleft="#9198a1", rright="#6e7781", door="#e5534b", win="#151b23", bg="#0d1117", node="#c9d1d9", link="#3d444d", acc="#8957e5", acc2="#d2a8ff", core="#fff8f0", star="#e6edf3", dust_op=0.22),
 }
 
 
@@ -27,64 +27,81 @@ def esc(s):
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-# ---------- header: Obsidian-like graph shaped as a spiral galaxy ----------
-def galaxy(c, cx, cy, R=165, tilt=0.44, seed=7):
+# ---------- header: spiral galaxy (nebula arms + stars) with an Obsidian-like graph on top ----------
+def galaxy(c, cx, cy, R=170, tilt=0.42, seed=11):
     import random
     rnd = random.Random(seed)
-    pts = []
-    for _ in range(40):  # dense core
-        r = abs(rnd.gauss(0, R * 0.12)); t = rnd.uniform(0, 2 * math.pi)
-        pts.append((r * math.cos(t), r * math.sin(t)))
-    for arm in range(3):  # three logarithmic spiral arms
-        base = arm * 2 * math.pi / 3
-        for i in range(72):
-            f = (i + rnd.random()) / 72
-            r = R * (0.14 + 0.86 * f)
-            t = base + 3.6 * f + rnd.gauss(0, 0.07 + 0.05 * f)
-            r += rnd.gauss(0, R * 0.022)
-            pts.append((r * math.cos(t), r * math.sin(t)))
-    for _ in range(14):  # halo stars
-        r = R * rnd.uniform(0.3, 1.05); t = rnd.uniform(0, 2 * math.pi)
-        pts.append((r * math.cos(t), r * math.sin(t)))
-    n = len(pts)
-    d = lambda i, j: math.dist(pts[i], pts[j])
+    ARMS, WIND = 2, 4.2
+    arm_pt = lambda arm, f, jit_t, jit_r: (
+        (R * (0.08 + 0.92 * f) + jit_r) * math.cos(arm * 2 * math.pi / ARMS + WIND * f + jit_t),
+        (R * (0.08 + 0.92 * f) + jit_r) * math.sin(arm * 2 * math.pi / ARMS + WIND * f + jit_t))
+    out = [f'<defs>'
+           f'<radialGradient id="core"><stop offset="0" stop-color="{c["core"]}" stop-opacity="1"/>'
+           f'<stop offset=".18" stop-color="{c["core"]}" stop-opacity=".75"/>'
+           f'<stop offset=".5" stop-color="{c["acc"]}" stop-opacity=".22"/><stop offset="1" stop-color="{c["acc"]}" stop-opacity="0"/></radialGradient>'
+           f'<radialGradient id="halo"><stop offset="0" stop-color="{c["acc"]}" stop-opacity=".16"/><stop offset="1" stop-color="{c["acc"]}" stop-opacity="0"/></radialGradient>'
+           f'<filter id="dust" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="7"/></filter>'
+           f'<filter id="glow" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="2"/></filter></defs>',
+           f'<g transform="translate({cx} {cy}) scale(1 {tilt})">',
+           f'<circle r="{R*1.05:.0f}" fill="url(#halo)"/>',
+           '<g class="spin">']
+    # nebula arms: thick blurred spiral strokes
+    for arm in range(ARMS):
+        for w, op in ((26, c["dust_op"]), (10, c["dust_op"] * 1.6)):
+            pts = [arm_pt(arm, k / 60, 0, 0) for k in range(4, 61)]
+            d = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in pts)
+            out.append(f'<path d="{d}" fill="none" stroke="{c["acc"]}" stroke-opacity="{op:.2f}" stroke-width="{w}" '
+                       f'stroke-linecap="round" filter="url(#dust)"/>')
+    # star field: dense along arms, bulge in the middle
+    for _ in range(520):
+        if rnd.random() < 0.28:
+            r = abs(rnd.gauss(0, R * 0.13)); t = rnd.uniform(0, 2 * math.pi)
+            x, y = r * math.cos(t), r * math.sin(t)
+        else:
+            f = rnd.random() ** 0.8
+            x, y = arm_pt(rnd.randrange(ARMS), f, rnd.gauss(0, 0.05 + 0.18 * f), rnd.gauss(0, R * 0.04))
+        r_ = rnd.choice((0.45, 0.6, 0.6, 0.8, 1.0))
+        col = c["star"] if rnd.random() < 0.8 else c["acc2"]
+        tw = f' class="tw" style="animation-delay:-{rnd.uniform(0, 5):.1f}s"' if rnd.random() < 0.18 else ""
+        out.append(f'<circle{tw} cx="{x:.1f}" cy="{y:.1f}" r="{r_}" fill="{col}" opacity="{rnd.uniform(.45, 1):.2f}"/>')
+    # Obsidian-like graph: notes along the arms, linked to their neighbours
+    nodes = []
+    for arm in range(ARMS):
+        for i in range(24):
+            f = (i + rnd.random()) / 24
+            nodes.append(arm_pt(arm, f, rnd.gauss(0, 0.08), rnd.gauss(0, R * 0.04)))
+    for _ in range(10):
+        r = abs(rnd.gauss(0, R * 0.1)); t = rnd.uniform(0, 2 * math.pi)
+        nodes.append((r * math.cos(t), r * math.sin(t)))
+    n = len(nodes); dist = lambda i, j: math.dist(nodes[i], nodes[j])
     edges = set()
     for i in range(n):
-        near = sorted((j for j in range(n) if j != i), key=lambda j: d(i, j))[:3]
-        for j in near:
-            if d(i, j) < R * 0.2:
+        for j in sorted((j for j in range(n) if j != i), key=lambda j: dist(i, j))[:2]:
+            if dist(i, j) < R * 0.3:
                 edges.add((min(i, j), max(i, j)))
     deg = [0] * n
     for i, j in edges:
         deg[i] += 1; deg[j] += 1
-    hubs = set(sorted(range(n), key=lambda i: -deg[i] - (1 - math.hypot(*pts[i]) / R) * 2)[:7])
-    out = [f'<defs><radialGradient id="core"><stop offset="0" stop-color="{c["acc"]}" stop-opacity=".35"/>'
-           f'<stop offset=".45" stop-color="{c["acc"]}" stop-opacity=".08"/><stop offset="1" stop-color="{c["acc"]}" stop-opacity="0"/></radialGradient>'
-           f'<filter id="glow" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.2"/></filter></defs>',
-           f'<g transform="translate({cx} {cy}) scale(1 {tilt})">',
-           f'<ellipse cx="0" cy="0" rx="{R*0.5:.0f}" ry="{R*0.5:.0f}" fill="url(#core)"/>',
-           '<g class="spin">']
-    for i, j in sorted(edges):
-        (x1, y1), (x2, y2) = pts[i], pts[j]
-        hot = i in hubs or j in hubs
-        out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{c["acc"] if hot else c["link"]}" '
-                   f'stroke-opacity="{.45 if hot else 1}" stroke-width="{1.1 if hot else .8}"/>')
-    for i, (x, y) in enumerate(pts):
-        r = min(1.0 + 0.32 * deg[i], 3.2)
+    for i, j in edges:
+        (x1, y1), (x2, y2) = nodes[i], nodes[j]
+        out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{c["link"]}" stroke-width=".8"/>')
+    hubs = set(sorted(range(n), key=lambda i: -deg[i])[:5])
+    for i, (x, y) in enumerate(nodes):
+        r = 1.6 + 0.4 * deg[i]
         if i in hubs:
-            r += 1.4
-            out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r+1.5:.1f}" fill="{c["acc"]}" opacity=".55" filter="url(#glow)"/>')
-            out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="{c["acc"]}"/>')
+            out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r+2.5:.1f}" fill="{c["acc2"]}" opacity=".7" filter="url(#glow)"/>')
+            out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r+.6:.1f}" fill="{c["acc2"]}"/>')
         else:
-            tw = f' class="tw" style="animation-delay:-{rnd.uniform(0, 4):.1f}s"' if rnd.random() < .35 else ""
-            out.append(f'<circle{tw} cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="{c["node"]}"/>')
-    out.append("</g></g>")
+            out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="{c["node"]}"/>')
+    out.append('</g>')
+    out.append(f'<circle r="{R*0.42:.0f}" fill="url(#core)"/>')  # bright bulge, stays centred
+    out.append('</g>')
     return "".join(out)
 
 
 def header(theme):
     c = T[theme]
-    style = (".spin{animation:spin 140s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}"
+    style = (".spin{animation:spin 120s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}"
              ".tw{animation:tw 4s ease-in-out infinite}@keyframes tw{50%{opacity:.25}}"
              "@keyframes pulse{0%{r:4;opacity:.55}70%,100%{r:11;opacity:0}}"
              ".p{animation:pulse 2.2s ease-out infinite}"
@@ -159,7 +176,7 @@ CARDS = [
 PILLS = [("site", "tomglv.dev ↗", 118), ("linkedin", "LinkedIn", 96), ("email", "Email", 76)]
 
 for th in T:
-    open(f"{OUT}/header-galaxy-{th}.svg", "w", encoding="utf-8").write(header(th))
+    open(f"{OUT}/header-galaxy2-{th}.svg", "w", encoding="utf-8").write(header(th))
     for key, label, w in PILLS:
         open(f"{OUT}/link-{key}-{th}.svg", "w", encoding="utf-8").write(pill(th, label, w))
     for key, *args in CARDS:
