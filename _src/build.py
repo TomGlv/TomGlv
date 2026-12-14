@@ -11,10 +11,10 @@ MONO = "ui-monospace,SFMono-Regular,'SF Mono',Menlo,Consolas,'Liberation Mono',m
 T = {
     "light": dict(fg="#1f2328", muted="#59636e", border="#d1d9e0", soft="#f6f8fa", ok="#1a7f37",
                   top="#eaeef2", left="#c8d1da", right="#9aa5b1",
-                  rtop="#59636e", rleft="#424a53", rright="#32383f", door="#c8102e", win="#59636e", bg="#ffffff"),
+                  rtop="#59636e", rleft="#424a53", rright="#32383f", door="#c8102e", win="#59636e", bg="#ffffff", node="#59636e", link="#d1d9e0", acc="#8250df"),
     "dark": dict(fg="#f0f6fc", muted="#9198a1", border="#3d444d", soft="#151b23", ok="#3fb950",
                  top="#59636e", left="#3d444d", right="#2a313c",
-                 rtop="#d1d9e0", rleft="#9198a1", rright="#6e7781", door="#e5534b", win="#151b23", bg="#0d1117"),
+                 rtop="#d1d9e0", rleft="#9198a1", rright="#6e7781", door="#e5534b", win="#151b23", bg="#0d1117", node="#9198a1", link="#30363d", acc="#a371f7"),
 }
 
 
@@ -27,42 +27,68 @@ def esc(s):
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
 
 
-# ---------- header: name + status + voxel house building itself ----------
-def neural_net(c, ox, oy):
-    sizes, dx, dy, step = [3, 5, 5, 2], 78, 32, 0.9
-    cols = [[(ox + i * dx, oy + (k - (n - 1) / 2) * dy) for k in range(n)] for i, n in enumerate(sizes)]
-    out = []
-    for i in range(len(cols) - 1):
-        for (x1, y1) in cols[i]:
-            for (x2, y2) in cols[i + 1]:
-                out.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{c["border"]}" stroke-width="1"/>')
-    for i in range(len(cols) - 1):
-        for (x1, y1) in cols[i]:
-            for (x2, y2) in cols[i + 1]:
-                out.append(f'<path class="sig" style="animation-delay:{i*step:.1f}s" d="M{x1} {y1}L{x2} {y2}" pathLength="100" '
-                           f'stroke="{c["fg"]}" stroke-width="1.6" stroke-linecap="round" fill="none"/>')
-    for i, col in enumerate(cols):
-        for k, (x, y) in enumerate(col):
-            win = i == len(cols) - 1 and k == 0
-            cls = "nw" if win else "nd"
-            out.append(f'<circle cx="{x}" cy="{y}" r="7" fill="{c["bg"]}" stroke="{c["muted"]}" stroke-width="1.5"/>'
-                       f'<circle class="{cls}" style="animation-delay:{i*step:.1f}s" cx="{x}" cy="{y}" r="4.5" fill="{c["ok"] if win else c["fg"]}"/>')
-    lx = cols[-1][0][0] + 16
-    out.append(f'<text class="m" x="{lx}" y="{cols[-1][0][1]+4}" font-size="11.5" fill="{c["muted"]}">0.94</text>')
-    out.append(f'<text class="m" x="{lx}" y="{cols[-1][1][1]+4}" font-size="11.5" fill="{c["muted"]}">0.06</text>')
+# ---------- header: Obsidian-like graph shaped as a spiral galaxy ----------
+def galaxy(c, cx, cy, R=165, tilt=0.44, seed=7):
+    import random
+    rnd = random.Random(seed)
+    pts = []
+    for _ in range(40):  # dense core
+        r = abs(rnd.gauss(0, R * 0.12)); t = rnd.uniform(0, 2 * math.pi)
+        pts.append((r * math.cos(t), r * math.sin(t)))
+    for arm in range(3):  # three logarithmic spiral arms
+        base = arm * 2 * math.pi / 3
+        for i in range(72):
+            f = (i + rnd.random()) / 72
+            r = R * (0.14 + 0.86 * f)
+            t = base + 3.6 * f + rnd.gauss(0, 0.07 + 0.05 * f)
+            r += rnd.gauss(0, R * 0.022)
+            pts.append((r * math.cos(t), r * math.sin(t)))
+    for _ in range(14):  # halo stars
+        r = R * rnd.uniform(0.3, 1.05); t = rnd.uniform(0, 2 * math.pi)
+        pts.append((r * math.cos(t), r * math.sin(t)))
+    n = len(pts)
+    d = lambda i, j: math.dist(pts[i], pts[j])
+    edges = set()
+    for i in range(n):
+        near = sorted((j for j in range(n) if j != i), key=lambda j: d(i, j))[:3]
+        for j in near:
+            if d(i, j) < R * 0.2:
+                edges.add((min(i, j), max(i, j)))
+    deg = [0] * n
+    for i, j in edges:
+        deg[i] += 1; deg[j] += 1
+    hubs = set(sorted(range(n), key=lambda i: -deg[i] - (1 - math.hypot(*pts[i]) / R) * 2)[:7])
+    out = [f'<defs><radialGradient id="core"><stop offset="0" stop-color="{c["acc"]}" stop-opacity=".35"/>'
+           f'<stop offset=".45" stop-color="{c["acc"]}" stop-opacity=".08"/><stop offset="1" stop-color="{c["acc"]}" stop-opacity="0"/></radialGradient>'
+           f'<filter id="glow" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="2.2"/></filter></defs>',
+           f'<g transform="translate({cx} {cy}) scale(1 {tilt})">',
+           f'<ellipse cx="0" cy="0" rx="{R*0.5:.0f}" ry="{R*0.5:.0f}" fill="url(#core)"/>',
+           '<g class="spin">']
+    for i, j in sorted(edges):
+        (x1, y1), (x2, y2) = pts[i], pts[j]
+        hot = i in hubs or j in hubs
+        out.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{c["acc"] if hot else c["link"]}" '
+                   f'stroke-opacity="{.45 if hot else 1}" stroke-width="{1.1 if hot else .8}"/>')
+    for i, (x, y) in enumerate(pts):
+        r = min(1.0 + 0.32 * deg[i], 3.2)
+        if i in hubs:
+            r += 1.4
+            out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r+1.5:.1f}" fill="{c["acc"]}" opacity=".55" filter="url(#glow)"/>')
+            out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="{c["acc"]}"/>')
+        else:
+            tw = f' class="tw" style="animation-delay:-{rnd.uniform(0, 4):.1f}s"' if rnd.random() < .35 else ""
+            out.append(f'<circle{tw} cx="{x:.1f}" cy="{y:.1f}" r="{r:.1f}" fill="{c["node"]}"/>')
+    out.append("</g></g>")
     return "".join(out)
 
 
 def header(theme):
     c = T[theme]
-    style = (".sig{stroke-dasharray:16 100;stroke-dashoffset:16;opacity:0;animation:sig 3.6s linear infinite}"
-             "@keyframes sig{0%{stroke-dashoffset:16;opacity:1}25%{stroke-dashoffset:-100;opacity:1}26%,100%{opacity:0;stroke-dashoffset:-100}}"
-             ".nd,.nw{opacity:0;animation:node 3.6s ease-out infinite}"
-             "@keyframes node{0%{opacity:1}18%{opacity:1}30%,100%{opacity:0}}"
-             ".nw{animation-name:win}@keyframes win{0%{opacity:1}55%{opacity:1}70%,100%{opacity:0}}"
+    style = (".spin{animation:spin 140s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}"
+             ".tw{animation:tw 4s ease-in-out infinite}@keyframes tw{50%{opacity:.25}}"
              "@keyframes pulse{0%{r:4;opacity:.55}70%,100%{r:11;opacity:0}}"
              ".p{animation:pulse 2.2s ease-out infinite}"
-             "@media (prefers-reduced-motion:reduce){.sig{display:none}.nd,.nw{animation:none;opacity:1}.p{animation:none}}")
+             "@media (prefers-reduced-motion:reduce){.spin,.tw,.p{animation:none}}")
     body = (
         f'<text x="0" y="62" font-size="38" font-weight="600" fill="{c["fg"]}" letter-spacing="-0.6">Tom Galvan</text>'
         f'<text x="1" y="100" font-size="17" fill="{c["muted"]}">AI &amp; data student at ECE Paris. I build ML models,</text>'
@@ -70,7 +96,7 @@ def header(theme):
         f'<circle class="p" cx="7" cy="166" r="4" fill="{c["ok"]}"/>'
         f'<circle cx="7" cy="166" r="4" fill="{c["ok"]}"/>'
         f'<text class="m" x="22" y="171" font-size="13.5" fill="{c["fg"]}">open to a 6-month AI / ML internship · April 2027</text>'
-        + neural_net(c, 600, 100)
+        + galaxy(c, 690, 105)
     )
     return svg(880, 210, body, style)
 
@@ -133,7 +159,7 @@ CARDS = [
 PILLS = [("site", "tomglv.dev ↗", 118), ("linkedin", "LinkedIn", 96), ("email", "Email", 76)]
 
 for th in T:
-    open(f"{OUT}/header-nn-{th}.svg", "w", encoding="utf-8").write(header(th))
+    open(f"{OUT}/header-galaxy-{th}.svg", "w", encoding="utf-8").write(header(th))
     for key, label, w in PILLS:
         open(f"{OUT}/link-{key}-{th}.svg", "w", encoding="utf-8").write(pill(th, label, w))
     for key, *args in CARDS:
