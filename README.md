@@ -7,7 +7,7 @@ Looking for a **6-month AI / ML internship from April 2027**.
 
 <samp>
 <a href="https://tomglv.dev">tomglv.dev</a> ·
-<a href="https://www.linkedin.com/in/tom-galvan">linkedin</a> ·
+<a href="https://www.linkedin.com/in/tom-galvan-537a80267/">linkedin</a> ·
 <a href="mailto:tom.galvan92@gmail.com">email</a>
 </samp>
 
