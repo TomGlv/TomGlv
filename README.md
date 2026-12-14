@@ -1,10 +1,27 @@
-<a href="https://tomglv.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="img/v3/hero-dark.png"><img src="img/v3/hero-light.png" alt="Tom Galvan — Bachelor 3 AI at ECE Paris, open to a 6-month AI / ML internship from April 2027" width="100%"></picture></a>
-<picture><source media="(prefers-color-scheme: dark)" srcset="img/v3/th-head-dark.png"><img src="img/v3/th-head-light.png" alt="Technical highlights" width="100%"></picture>
-<a href="https://github.com/TomGlv/minecraft-house-ai"><picture><source media="(prefers-color-scheme: dark)" srcset="img/v3/th-0-dark.png"><img src="img/v3/th-0-light.png" alt="BuildScan" width="100%"></picture></a>
-<a href="https://github.com/TomGlv/ai-pdf-sorter"><picture><source media="(prefers-color-scheme: dark)" srcset="img/v3/th-1-dark.png"><img src="img/v3/th-1-light.png" alt="AI PDF Sorter" width="100%"></picture></a>
-<a href="https://github.com/TomGlv/voltaire-ocr-llm"><picture><source media="(prefers-color-scheme: dark)" srcset="img/v3/th-2-dark.png"><img src="img/v3/th-2-light.png" alt="Voltaire OCR + LLM" width="100%"></picture></a>
-<a href="https://github.com/TomGlv/ai-lore-video-generator"><picture><source media="(prefers-color-scheme: dark)" srcset="img/v3/th-3-dark.png"><img src="img/v3/th-3-light.png" alt="AI Video Generator" width="100%"></picture></a>
-<a href="https://github.com/TomGlv/ml-scikit-learn-basics"><picture><source media="(prefers-color-scheme: dark)" srcset="img/v3/th-4-dark.png"><img src="img/v3/th-4-light.png" alt="ML Basics" width="100%"></picture></a>
-<a href="https://github.com/TomGlv/numerical-simulation"><picture><source media="(prefers-color-scheme: dark)" srcset="img/v3/th-5-dark.png"><img src="img/v3/th-5-light.png" alt="Numerical Simulation" width="100%"></picture></a>
-<a href="https://github.com/TomGlv/cinedeck"><picture><source media="(prefers-color-scheme: dark)" srcset="img/v3/th-6-dark.png"><img src="img/v3/th-6-light.png" alt="CineDeck" width="100%"></picture></a>
-<a href="mailto:tom.galvan92@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="img/v3/footer-dark.png"><img src="img/v3/footer-light.png" alt="Let's commit — tomglv.dev — tom.galvan92@gmail.com" width="100%"></picture></a>
+### Tom Galvan
+
+AI & data student at ECE Paris (Bachelor 3).
+I build machine-learning models, LLM-powered tools and the apps around them.
+
+Looking for a **6-month AI / ML internship from April 2027**.
+
+<samp>
+<a href="https://tomglv.dev">tomglv.dev</a> ·
+<a href="https://www.linkedin.com/in/tom-galvan">linkedin</a> ·
+<a href="mailto:tom.galvan92@gmail.com">email</a>
+</samp>
+
+<br>
+<br>
+
+**Selected work**
+
+- **[BuildScan](https://github.com/TomGlv/minecraft-house-ai)** — tells houses from other Minecraft builds using raw voxels. 3D CNN at 94.4 % vs a 88.6 % random-forest baseline, served with FastAPI and a Three.js viewer. Team of 4.
+- **[ai-pdf-sorter](https://github.com/TomGlv/ai-pdf-sorter)** — reads handwritten scanned PDFs with a vision LLM and files them. Pydantic-validated output, a human-review queue for low-confidence reads.
+- **[voltaire-ocr-llm](https://github.com/TomGlv/voltaire-ocr-llm)** — C++ screen OCR (Tesseract) whose text is checked by two LLMs in parallel to catch French grammar mistakes.
+- **[retardscope-tgv](https://github.com/TomGlv/retardscope-tgv)** — predicting TGV delays from SNCF data since 2018, weather and calendar. In progress.
+- **[ai-lore-video-generator](https://github.com/TomGlv/ai-lore-video-generator)** — short videos generated end to end: LLM script, images, voice-over, OpenCV edit.
+- **[cinedeck](https://github.com/TomGlv/cinedeck)** — a trading card game of movies and series on the TMDB API, in TypeScript.
+- **[ArchidiA](https://archidia.fr)** — website for an architecture studio. Astro + Sanity, Lighthouse 99 / 100.
+
+<sub>Python · PyTorch · scikit-learn · FastAPI · C / C++ · TypeScript · SQL</sub>
