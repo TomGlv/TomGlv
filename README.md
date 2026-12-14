@@ -1,27 +1,39 @@
-### Tom Galvan
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/header-dark.svg"><img src="assets/header-light.svg" alt="Tom Galvan — AI & data student at ECE Paris, open to a 6-month AI / ML internship from April 2027" width="100%"></picture>
 
-AI & data student at ECE Paris (Bachelor 3).
-I build machine-learning models, LLM-powered tools and the apps around them.
-
-Looking for a **6-month AI / ML internship from April 2027**.
-
-<samp>
-<a href="https://tomglv.dev">tomglv.dev</a> ·
-<a href="https://www.linkedin.com/in/tom-galvan-537a80267/">linkedin</a> ·
-<a href="mailto:tom.galvan92@gmail.com">email</a>
-</samp>
+<p>
+<a href="https://tomglv.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-site-dark.svg"><img src="assets/link-site-light.svg" alt="tomglv.dev"></picture></a>
+<a href="https://www.linkedin.com/in/tom-galvan-537a80267/"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-linkedin-dark.svg"><img src="assets/link-linkedin-light.svg" alt="LinkedIn"></picture></a>
+<a href="mailto:tom.galvan92@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/link-email-dark.svg"><img src="assets/link-email-light.svg" alt="Email"></picture></a>
+</p>
 
 <br>
+
+<p>
+<a href="https://github.com/TomGlv/minecraft-house-ai"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-buildscan-dark.svg"><img src="assets/card-buildscan-light.svg" alt="BuildScan" width="49%"></picture></a>
+<a href="https://github.com/TomGlv/ai-pdf-sorter"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-pdf-sorter-dark.svg"><img src="assets/card-pdf-sorter-light.svg" alt="ai-pdf-sorter" width="49%"></picture></a>
+</p>
+
+<p>
+<a href="https://github.com/TomGlv/voltaire-ocr-llm"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-voltaire-dark.svg"><img src="assets/card-voltaire-light.svg" alt="voltaire-ocr-llm" width="49%"></picture></a>
+<a href="https://github.com/TomGlv/retardscope-tgv"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-retardscope-dark.svg"><img src="assets/card-retardscope-light.svg" alt="retardscope-tgv" width="49%"></picture></a>
+</p>
+
+<p>
+<a href="https://github.com/TomGlv/ai-lore-video-generator"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-lore-video-dark.svg"><img src="assets/card-lore-video-light.svg" alt="ai-lore-video-generator" width="49%"></picture></a>
+<a href="https://archidia.fr"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/card-archidia-dark.svg"><img src="assets/card-archidia-light.svg" alt="ArchidiA" width="49%"></picture></a>
+</p>
+
 <br>
 
-**Selected work**
+<p>
+<img src="https://cdn.simpleicons.org/python/8b949e" height="22" alt="python">&nbsp;&nbsp;
+<img src="https://cdn.simpleicons.org/pytorch/8b949e" height="22" alt="pytorch">&nbsp;&nbsp;
+<img src="https://cdn.simpleicons.org/scikitlearn/8b949e" height="22" alt="scikitlearn">&nbsp;&nbsp;
+<img src="https://cdn.simpleicons.org/fastapi/8b949e" height="22" alt="fastapi">&nbsp;&nbsp;
+<img src="https://cdn.simpleicons.org/cplusplus/8b949e" height="22" alt="cplusplus">&nbsp;&nbsp;
+<img src="https://cdn.simpleicons.org/typescript/8b949e" height="22" alt="typescript">&nbsp;&nbsp;
+<img src="https://cdn.simpleicons.org/docker/8b949e" height="22" alt="docker">&nbsp;&nbsp;
+<img src="https://cdn.simpleicons.org/astro/8b949e" height="22" alt="astro">
+</p>
 
-- **[BuildScan](https://github.com/TomGlv/minecraft-house-ai)** — tells houses from other Minecraft builds using raw voxels. 3D CNN at 94.4 % vs a 88.6 % random-forest baseline, served with FastAPI and a Three.js viewer. Team of 4.
-- **[ai-pdf-sorter](https://github.com/TomGlv/ai-pdf-sorter)** — reads handwritten scanned PDFs with a vision LLM and files them. Pydantic-validated output, a human-review queue for low-confidence reads.
-- **[voltaire-ocr-llm](https://github.com/TomGlv/voltaire-ocr-llm)** — C++ screen OCR (Tesseract) whose text is checked by two LLMs in parallel to catch French grammar mistakes.
-- **[retardscope-tgv](https://github.com/TomGlv/retardscope-tgv)** — predicting TGV delays from SNCF data since 2018, weather and calendar. In progress.
-- **[ai-lore-video-generator](https://github.com/TomGlv/ai-lore-video-generator)** — short videos generated end to end: LLM script, images, voice-over, OpenCV edit.
-- **[cinedeck](https://github.com/TomGlv/cinedeck)** — a trading card game of movies and series on the TMDB API, in TypeScript.
-- **[ArchidiA](https://archidia.fr)** — website for an architecture studio. Astro + Sanity, Lighthouse 99 / 100.
-
-<sub>Python · PyTorch · scikit-learn · FastAPI · C / C++ · TypeScript · SQL</sub>
+<sub>Also here: <a href="https://github.com/TomGlv/cinedeck">cinedeck</a> (TMDB card game), C games and data structures from ECE, Riot API bots running on GitHub Actions.</sub>
