@@ -61,7 +61,7 @@ def galaxy_image(size=560):
     for v, x, y in cand:
         if all(math.dist((x, y), q) > .07 for q in pts):
             pts.append((x, y))
-        if len(pts) >= 34:
+        if len(pts) >= 40:
             break
     return base64.b64encode(buf.getvalue()).decode(), pts
 
@@ -69,7 +69,7 @@ def galaxy_image(size=560):
 def header(theme):
     import random
     c = T[theme]; rnd = random.Random(3)
-    W, H, D, gx, gy, tilt = 880, 250, 400, 680, 125, 0.6
+    W, H, D, gx, gy, tilt = 880, 250, 400, 650, 125, 0.6
     b64, pts = galaxy_image()
     style = (".spin{animation:spin 150s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}"
              ".tw{animation:tw 3.5s ease-in-out infinite}@keyframes tw{50%{opacity:.15}}"
@@ -100,6 +100,28 @@ def header(theme):
         if k < 5:
             o.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4" fill="#d2a8ff" opacity=".8" filter="url(#gl)"/>')
         o.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{2 if k < 5 else 1.4}" fill="{"#e9d8ff" if k < 5 else "#ffffff"}" opacity=".9"/>')
+    # public projects appear one at a time on a star; counter-rotation + inverse tilt keep the label upright
+    STEP, SHOW = 4.0, 3.4
+    cyc = STEP * len(PROJECTS)
+    order = sorted(range(len(P)), key=lambda k: math.hypot(*P[k]))[:len(PROJECTS)]
+    rnd.shuffle(order)
+    for n, ((name, lang), k) in enumerate(zip(PROJECTS, order)):
+        x, y = P[k]
+        label = f"{name} · {lang}"
+        w = len(label) * 6.7 + 18
+        o.append(f'<g transform="translate({x:.1f} {y:.1f})"><g class="cr"><g transform="scale(1 {1/tilt:.4f})">'
+                 f'<g class="pj" style="animation-delay:{n*STEP:.1f}s">'
+                 f'<circle r="7" fill="none" stroke="#d2a8ff" stroke-width="1.4"/><circle r="2.6" fill="#ffffff"/>'
+                 f'<line x1="0" y1="-8" x2="0" y2="-16" stroke="#d2a8ff" stroke-opacity=".7"/>'
+                 f'<rect x="{-w/2:.1f}" y="-38" width="{w:.1f}" height="22" rx="11" fill="#0d1117" fill-opacity=".82" stroke="#d2a8ff" stroke-opacity=".55"/>'
+                 f'<text class="m" x="0" y="-23" font-size="11" text-anchor="middle" fill="#f0f6fc">{esc(label)}</text>'
+                 f'</g></g></g></g>')
+    vis = SHOW / cyc * 100
+    style += (f".cr{{animation:cr 150s linear infinite}}@keyframes cr{{to{{transform:rotate(-360deg)}}}}"
+              f".pj{{opacity:0;animation:pj {cyc:.0f}s ease-in-out infinite}}"
+              f"@keyframes pj{{0%{{opacity:0;transform:translateY(4px)}}{vis*.12:.2f}%{{opacity:1;transform:none}}"
+              f"{vis*.88:.2f}%{{opacity:1;transform:none}}{vis:.2f}%,100%{{opacity:0}}}}"
+              ".cr,.pj{transform-box:view-box}")
     o.append('</g></g>')
     o.append(f'<text x="40" y="84" font-size="38" font-weight="600" fill="{fg}" letter-spacing="-0.6">Tom Galvan</text>'
              f'<text x="41" y="122" font-size="17" fill="{muted}">AI &amp; data student at ECE Paris. I build ML models,</text>'
@@ -109,6 +131,17 @@ def header(theme):
              f'<text class="m" x="{W-16}" y="{H-12}" font-size="9" text-anchor="end" fill="{muted}" opacity=".7">M101 · NASA, ESA / Hubble</text>')
     o.append(f'</g><rect x=".5" y=".5" width="{W-1}" height="{H-1}" rx="14" fill="none" stroke="{c["border"] if theme == "dark" else "#0d1117"}"/>')
     return svg(W, H, "".join(o), style)
+
+
+PROJECTS = [("minecraft-house-ai", "Python"), ("ai-pdf-sorter", "Python"), ("voltaire-ocr-llm", "C++"),
+    ("retardscope-tgv", "Python"), ("cinedeck", "TypeScript"), ("ai-lore-video-generator", "Python"),
+    ("archidia-web", "Astro"), ("portfolio", "JavaScript"), ("ml-scikit-learn-basics", "Python"),
+    ("lol-match-notifier", "Python"), ("tesseract-ocr-test", "C++"), ("numerical-simulation", "Python"),
+    ("quoridor", "C"), ("deezer-discord-rpc", "Python"), ("mysql-advanced-sql", "Python"), ("ece-cooked", "C"),
+    ("computer-inventory-java", "Java"), ("WorldCupStats", "C#"), ("ece-type-shooter", "C"),
+    ("lol-tracker-peufra", "Python"), ("c-data-structures", "C"), ("TaskFlow", "HTML"), ("allegro-platformer", "C"),
+    ("tournament-manager", "Python"), ("SoWeSign", "Java"), ("minesweeper-c", "C"), ("csharp-winforms-labs", "C#"),
+    ("lol-tracker-lagrinta", "Python"), ("lol-match-notifier-v2", "Python"), ("ece-coursework", "C")]
 
 
 # ---------- link pills ----------
@@ -169,7 +202,7 @@ CARDS = [
 PILLS = [("site", "tomglv.dev ↗", 118), ("linkedin", "LinkedIn", 96), ("email", "Email", 76)]
 
 for th in T:
-    open(f"{OUT}/header-m101-{th}.svg", "w", encoding="utf-8").write(header(th))
+    open(f"{OUT}/header-m101p-{th}.svg", "w", encoding="utf-8").write(header(th))
     for key, label, w in PILLS:
         open(f"{OUT}/link-{key}-{th}.svg", "w", encoding="utf-8").write(pill(th, label, w))
     for key, *args in CARDS:
